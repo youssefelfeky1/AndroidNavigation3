@@ -1,35 +1,77 @@
 package com.elfeky.androidnavigation3.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.elfeky.androidnavigation3.auth.AuthNavigation
-import com.elfeky.androidnavigation3.screens.TodoNavigation
+import com.elfeky.androidnavigation3.screens.TodoDetailScreen
+import com.elfeky.androidnavigation3.screens.TodoListScreen
 
 @Composable
 fun NavigationRoot(modifier: Modifier = Modifier) {
-    val rootBackStack = rememberNavBackStack(Route.Auth)
-    NavDisplay(
-        modifier = modifier,
-        backStack = rootBackStack,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator()
-        ),
-        entryProvider = entryProvider{
-            entry<Route.Auth>{
-                AuthNavigation(onLogin = {
-                    rootBackStack.remove(Route.Auth)
-                    rootBackStack.add(Route.Todo)
-                })
-            }
-            entry<Route.Todo>{
-                TodoNavigation()
-            }
-        }
+    val navigationState = rememberNavigationState(
+        startRoute = Route.TodoList,
+        topLevelRoutes = TOP_LEVEL_DESTINATIONS.keys
     )
+    val navigator = Navigator(
+        navigationState
+    )
+
+    Scaffold(
+        bottomBar = {
+            TodoNavigationBar(
+                selectedKey = navigationState.topLevelRoute,
+                onSelectKey = {
+                    navigator.navigate(it)
+                }
+            )
+        },
+        modifier = modifier
+    ) { innerPadding ->
+        NavDisplay(
+            entries = navigationState.toEntries(
+                entryProvider {
+                    entry<Route.TodoList> {
+                        TodoListScreen(
+                            onTodoClick = {
+                                navigator.navigate(Route.TodoDetail(it))
+                            }
+                        )
+                    }
+                    entry<Route.TodoDetail> {
+                        TodoDetailScreen(todo = it.todo)
+                    }
+                    entry<Route.TodoFavorites> {
+                        TodoListScreen(
+                            onTodoClick = {
+                                navigator.navigate(Route.TodoDetail(it))
+                            }
+                        )
+                    }
+                    entry<Route.Settings> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("Settings")
+                        }
+                    }
+
+                }
+            ),
+            onBack = navigator::goBack,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        )
+
+    }
+
 }

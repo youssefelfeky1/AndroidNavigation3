@@ -4,22 +4,16 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed interface Route: NavKey {
+sealed interface Route : NavKey {
+    @Serializable
+    data object TodoList : Route
 
     @Serializable
-    data object Auth: Route{
-        @Serializable
-        data object Login: Route
-        @Serializable
-        data object Register: Route
-    }
+    data class TodoDetail(val todo: String) : Route
 
     @Serializable
-    data object Todo:Route{
-        @Serializable
-        data object TodoList: Route
+    data object TodoFavorites : Route
 
-        @Serializable
-        data class TodoDetail(val todo: String): Route
-    }
+    @Serializable
+    data object Settings : Route
 }
